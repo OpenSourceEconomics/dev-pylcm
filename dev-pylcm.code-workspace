@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "dags"
+		},
+		{
+			"path": "pylcm"
+		},
+		{
+			"path": "lcm-paper"
+		},
+		{
+			"path": "quant-econ-book"
+		}
+	],
+	"settings": {
+		"explorer.excludeGitIgnore": true
+	}
+}

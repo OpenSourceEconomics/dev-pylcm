@@ -1,0 +1,11 @@
+# Ignore the cloned package repositories in this meta-workspace
+dags/
+pylcm/
+lcm-paper/
+quant-econ-book/
+
+# Common local/IDE noise (kept minimal; each repo can have its own .gitignore)
+.DS_Store
+*.pyc
+__pycache__/
+.pixi/

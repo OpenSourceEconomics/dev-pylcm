@@ -1,0 +1,117 @@
+[project]
+name = "dev-pylcm"
+version = "0.1.0"
+description = "Pixi workspace for pylcm, dags, and lcm-paper."
+requires-python = ">=3.14"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64", "win-64"]
+
+[tool.pixi.dependencies]
+cloudpickle = ">=3.1.2,<4"
+ipykernel = "*"
+jupyterlab = "*"
+memory_profiler = "*"
+numpy = ">=2.4"
+plotly = ">=6.5"
+pre-commit = ">=4.1"
+pybaum = "*"
+python = "~=3.14.0"
+pytest-xdist = "*"
+scipy = ">=1.16"
+snakeviz = "*"
+
+[tool.pixi.pypi-dependencies]
+dags = { path = "dags", editable = true }
+pylcm = { path = "pylcm", editable = true }
+pdbp = "*"
+
+# Features
+# --------------------------------------------------------------------------------------
+
+[tool.pixi.feature.cuda]
+platforms = ["linux-64"]
+system-requirements = {cuda = "13"}
+
+[tool.pixi.feature.cuda.target.linux-64.dependencies]
+cuda-nvcc = "~=13.0"
+
+[tool.pixi.feature.cuda.target.linux-64.pypi-dependencies]
+jax = {version = ">=0.8", extras = ["cuda13"]}
+
+[tool.pixi.feature.jax]
+platforms = ["linux-64", "osx-arm64", "win-64"]
+
+[tool.pixi.feature.jax.pypi-dependencies]
+jax = ">=0.8"
+
+[tool.pixi.feature.metal]
+platforms = ["osx-arm64"]
+
+[tool.pixi.feature.metal.target.osx-arm64.pypi-dependencies]
+jax = ">=0.8"
+jax-metal = ">=0.1.1"
+
+[tool.pixi.feature.test.dependencies]
+matplotlib = "*"
+pandas-stubs = "*"
+pytest = "*"
+pytest-cov = "*"
+scipy-stubs = "*"
+
+[tool.pixi.feature.ty.pypi-dependencies]
+ty = "*"
+types-networkx = "*"
+
+# Tasks
+# --------------------------------------------------------------------------------------
+
+[tool.pixi.feature.test.tasks]
+tests-dags = { cmd = "pytest tests", cwd = "dags" }
+tests-pylcm = { cmd = "pytest tests", cwd = "pylcm" }
+tests = { depends-on = ["tests-dags", "tests-pylcm"] }
+
+[tool.pixi.feature.ty.tasks]
+ty-dags = { cmd = "ty check", cwd = "dags" }
+ty-pylcm = { cmd = "ty check", cwd = "pylcm" }
+ty = { depends-on = ["ty-dags", "ty-pylcm"] }
+
+# Environments
+# --------------------------------------------------------------------------------------
+
+[tool.pixi.environments]
+py314 = ["test"]
+py314-cuda = ["test", "cuda"]
+py314-jax = ["test", "jax"]
+py314-metal = ["test", "metal"]
+ty = ["ty"]
+
+
+[tool.ruff.lint.per-file-ignores]
+"conftest.py" = ["ANN", "INP001"]
+
+
+[tool.pytest.ini_options]
+addopts = ["--pdbcls=pdbp:Pdb", "--import-mode=importlib"]
+filterwarnings = [
+    "ignore:.*XMLParser*:DeprecationWarning",
+    "ignore:.*'tree.iter()'*:PendingDeprecationWarning",
+    "ignore:.*Sorting*:FutureWarning",
+    "ignore:The TerminalReporter.writer attribute is",
+    "ignore:Repeated execution of the test suite",
+    "ignore:Using or importing the ABCs from 'collections'",
+    "ignore:Explicitly requested dtype .*64 requested in zeros_like"
+]
+markers = [
+    "wip: Tests that are work-in-progress.",
+    "unit: Flag for unit tests which target mainly a single function.",
+    "integration: Flag for integration tests which may comprise of multiple unit tests.",
+    "end_to_end: Flag for tests that cover the whole program.",
+    "slow: Tests that take a long time to run and are skipped in continuous integration.",
+    "illustrative: Tests are designed for illustrative purposes"
+]
